@@ -64,9 +64,9 @@ export default function App() {
               onExploreDigitalTools={() => handleNavigate('digital-tools')}
             />
             <CoreDivisionsSection onSelectDivision={handleNavigate} />
+            <FieldShowcaseSection />
             <ProductsPreviewSection onNavigate={handleNavigate} />
             <DigitalToolsPreviewSection onNavigate={handleNavigate} />
-            <FieldShowcaseSection />
             <LeadershipSection
               onOpenAbout={() => handleNavigate('about', 'company-leadership')}
             />

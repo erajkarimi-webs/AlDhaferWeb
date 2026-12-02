@@ -31,15 +31,13 @@ const ExhibitCard: React.FC<{ item: ExhibitItem }> = ({ item }) => {
       : item.fit === 'contain-white'
         ? 'aspect-[4/3] bg-white p-2.5 overflow-hidden'
         : item.fit === 'tin-map'
-          ? 'aspect-[4/3] bg-white overflow-hidden'
+          ? 'aspect-[4/3] bg-white p-1.5 overflow-hidden'
           : 'aspect-[4/3] bg-slate-900 overflow-hidden';
 
   const imgClass =
-    item.fit === 'contain-dark' || item.fit === 'contain-white'
+    item.fit === 'contain-dark' || item.fit === 'contain-white' || item.fit === 'tin-map'
       ? 'w-full h-full object-contain'
-      : item.fit === 'tin-map'
-        ? 'w-full h-full object-contain scale-[1.32] -translate-y-[11%]'
-        : 'w-full h-full object-cover object-[center_55%]';
+      : 'w-full h-full object-cover object-[center_55%]';
 
   return (
     <div className="bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col">
@@ -483,7 +481,7 @@ export const DivisionDetailPages: React.FC<DivisionDetailPagesProps> = ({
             </button>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7">
+              <div className="lg:col-span-6">
                 <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.12em] text-slate-300">
                   Division 02 · Civil Hydraulics, Desalination &amp; WEFE Nexus
                 </p>
@@ -506,11 +504,11 @@ export const DivisionDetailPages: React.FC<DivisionDetailPagesProps> = ({
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="aspect-[4/3] rounded-lg overflow-hidden border border-white/15">
+              <div className="lg:col-span-6">
+                <div className="aspect-video rounded-lg overflow-hidden border border-white/15 bg-[#0A192F]">
                   <img
-                    src={SITE_IMAGES.wadiDayqahSatellite}
-                    alt="3D satellite terrain view of Wadi Dayqah Dam reservoir in Muscat Governorate"
+                    src={SITE_IMAGES.civilWaterHeroCollage}
+                    alt="Civil and water resources engineering portfolio covering stormwater culverts, watershed delineation, dams, bridges, treatment plants, pumping stations, and urban pipelines"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
@@ -700,12 +698,12 @@ export const DivisionDetailPages: React.FC<DivisionDetailPagesProps> = ({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="aspect-[4/3] rounded-lg overflow-hidden border border-white/15 bg-white">
+              <div className="aspect-[16/10] rounded-lg overflow-hidden border border-white/15 bg-white p-1.5">
                 <img
                   src={SITE_IMAGES.wadiDayqahUpperTin}
-                  alt="Hydrological feasibility TIN elevation model for multi-dam site optimization"
+                  alt="Colored 3D TIN terrain elevation model for Wadi Dayqah Dam and Upper Dam Sites 1, 2, and 3"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-contain scale-[1.32] -translate-y-[11%]"
+                  className="w-full h-full object-contain"
                 />
               </div>
             </div>

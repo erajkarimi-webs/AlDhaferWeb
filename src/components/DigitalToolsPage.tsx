@@ -77,10 +77,10 @@ export const DigitalToolsPage: React.FC<DigitalToolsPageProps> = ({
 
           <div className="max-w-4xl">
             <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.12em] text-slate-300">
-              AI-Backed Digital Platforms · Digital Twins &amp; Engineering Intelligence
+              Technology · AI Digital Twins &amp; Engineering Intelligence
             </p>
             <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold tracking-tight text-balance">
-              Al-Dhafer Digital Twins &amp; AI Engineering Tools Suite
+              Al-Dhafer Technology: Digital Twins &amp; AI Engineering Suite
             </h1>
             <p className="mt-4 text-base text-slate-200 leading-relaxed max-w-3xl">
               Proprietary AI platforms spanning wetstock digital twins, fuel retail climate and

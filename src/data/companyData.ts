@@ -25,12 +25,13 @@ export interface DivisionCardData {
 }
 
 export interface ExecutionPhase {
-  id: 'phase-1' | 'phase-2' | 'phase-3';
+  id: 'phase-1' | 'phase-2' | 'phase-3' | 'phase-4';
   code: string;
   title: string;
   shortTitle: string;
   duration: string;
   photo: string;
+  photoOrientation: 'portrait' | 'landscape';
   photoAlt: string;
   photoCaption: string;
   summary: string;
@@ -53,26 +54,33 @@ export interface FaqItem {
 export const SITE_IMAGES = {
   companyLogo: '/assets/al-dhafer-logo.png',
   heroDroneVideo:
-    '/assets/aistudio/Drone_camera_moving_toward_station_e5f696e9_e8fc08ee.mp4',
+    '/assets/aistudio/Drone_flying_toward_mountains_efe16b1e_08be6382.mp4',
   doverDeviceCutout: '/assets/aistudio/DOVER_FS_3DLS_291df321.png',
   progaugeAtgSuite: '/assets/aistudio/image_bcc8b063.png',
   maglinkConsole: '/assets/aistudio/image_e62dd658.png',
   probeLineup: '/assets/aistudio/image_a23eb099.png',
   probeSingleCutout: '/assets/aistudio/image_05b90874.png',
   atexCertificateTable: '/assets/aistudio/image_803d0aa3.png',
-  ceoPortrait: '/assets/aistudio/Mohammad_5aa5653a.jpeg',
+  ceoPortrait: '/assets/aistudio/93352653.jpg_d7417158.jpeg',
   gmPortrait: '/assets/aistudio/Akbar_New_Picture_2024_383e300d.jpg',
   supervisorPortrait: '/assets/arshad-ali.png',
   fieldScanningActive: '/assets/aistudio/IMG_20261120_101311_6ad9f95e.jpg',
   fieldSiteBarricading: '/assets/aistudio/P1_42f2f528.jpg',
   fieldValveChambers: '/assets/aistudio/P2_85685eaa.jpg',
   fieldDeviceSetup: '/assets/aistudio/P7_95232073.jpg',
-  oomcoStation: '/assets/aistudio/image_8c0b7d03.png',
+  oomcoStation: '/assets/aistudio/Upscale_the_uploaded_image_here_9041646e_2K_282c36ef.jpg',
   alMahaStation: '/assets/aistudio/image_ca262625.png',
   astScaffolding: '/assets/aistudio/image_8c374592.png',
   wadiDayqahSatellite: '/assets/aistudio/image_07534342.png',
+  wadiDayqahColoredTin:
+    '/assets/aistudio/Create_colored_3D_TIN_surface_4d7f618e_2K_6cdbce64.jpg',
+  civilWaterHeroCollage:
+    '/assets/aistudio/Editing_catchment_image_with_bridge_eb7cd570_2K_e41c3941.jpg',
   wadiDayqahCatchmentMap: '/assets/aistudio/image_b171dc65.png',
-  wadiDayqahUpperTin: '/assets/aistudio/Wadi_Dayqah_Dam_Upper_Dams_TIN_f2a999f9.jpg',
+  wadiDayqahUpperTin:
+    '/assets/aistudio/Create_colored_3D_TIN_surface_4d7f618e_2K_6cdbce64.jpg',
+  watershedUrbanMasterPlan:
+    '/assets/aistudio/Creating_a_watershed_with_dam_74ae567b_2K_1edbb963.jpg',
   tankCalibrationProcess: '/assets/aistudio/Tank_Calibraton_by_AlDhafer_3DLS_69b970df.webp',
   engineeringWorkflow: '/assets/aistudio/AlDhafer_Workflow_from_Idea_to_Future_664a5ff8.webp',
   gisRasterServices: '/assets/aistudio/GIS_and_Water_Resources_Services_43010ccf.webp',
@@ -88,6 +96,7 @@ export const SITE_IMAGES = {
   riverEngineering: '/assets/aistudio/River_Engineering_fdb65314.webp',
   scanResultSections: '/assets/aistudio/image_0966f9eb.png',
   scanResultDoverReport: '/assets/aistudio/image_195e192c.png',
+  strappingTableDeliverable: '/assets/aistudio/image_55b552d7.png',
   industrialTradingGraphic:
     '/assets/aistudio/Industrial_trading_and_metrology__9e08dbfb_2K_ce75e442.jpg',
   aiQuantumQs: '/assets/aistudio/Quantum_QS_and_Project_Management_dd8664fa.png',
@@ -109,22 +118,22 @@ export const SITE_IMAGES = {
 export const TRUST_METRICS = [
   {
     value: '99.95%',
-    label: 'Volumetric Calibration Accuracy',
+    label: 'Volumetric Accuracy',
     accent: true,
   },
   {
     value: '1.5 Hours',
-    label: 'Non-Intrusive 3D Tank Scan Time',
+    label: 'Non-Intrusive Scan / Tank',
     accent: false,
   },
   {
     value: '22+ Years',
-    label: 'Regional Engineering & Consultancy Leadership',
+    label: 'Engineering Leadership',
     accent: false,
   },
   {
-    value: 'OOMCO · Al Maha · Shell Oman',
-    label: 'Trusted Energy & Fuel Retail Partners',
+    value: 'OOMCO · Al Maha · Shell',
+    label: 'Energy Retail Partners',
     accent: false,
   },
 ] as const;
@@ -135,19 +144,18 @@ export const CORE_DIVISIONS: DivisionCardData[] = [
     number: '01',
     route: 'tank-calibration',
     divisionKey: 'tank-calibration',
-    title: 'Fuel Tank Scanning & Smart Fuel Inventory',
-    subtitle: 'DOVER FS 3DLS Metrology · ProGauge ATG · TwinStream AI',
+    title: 'Fuel Tank Scanning & Smart Inventory',
+    subtitle: 'DOVER FS 3DLS · ProGauge ATG · TwinStream',
     image: SITE_IMAGES.oomcoStation,
     imageAlt:
       'Live DOVER FS 3DLS laser calibration tripod deployed over an underground fuel tank manhole at an OOMCO station in Oman',
     imageFit: 'cover',
     bullets: [
-      'Fuel station 3D laser tank scanning & calibration for OOMCO, Al Maha & Shell Oman',
-      'Smart Fuel Inventory Services: ProGauge ATG audits, shift & wetstock reconciliation',
-      'Certified API MPMS strapping tables with 99.95% volumetric accuracy in ~1.5 hours',
+      'Non-intrusive 3D laser tank calibration (~1.5h / tank)',
+      'ProGauge ATG audits & wetstock shift reconciliation',
     ],
     metricLabel: 'Track Record',
-    metricValue: '1,000+ Tanks Calibrated',
+    metricValue: '1,000+ Tanks',
   },
   {
     id: 'civil-water',
@@ -155,15 +163,14 @@ export const CORE_DIVISIONS: DivisionCardData[] = [
     route: 'civil-water',
     divisionKey: 'civil-water',
     title: 'Civil & Water Resources Engineering',
-    subtitle: 'Hydrology, Stormwater, Wastewater & Blue Horizon JV',
+    subtitle: 'Hydrology · Stormwater · Blue Horizon JV',
     image: SITE_IMAGES.riverEngineering,
     imageAlt:
       'Integrated dam spillway, river basin corridor, city water infrastructure, and irrigated plains engineering visualization',
     imageFit: 'cover',
     bullets: [
-      'Hydrological modeling, dam rule curves, GIS & watershed digital twins',
-      'Urban stormwater culverts, retention basins & solar decentralized WWTP packages',
-      'Turnkey structural & infrastructure design with Blue Horizon International Group',
+      'Flood risk, dam rule curves & watershed digital twins',
+      'Solar WWTP packages & turnkey industrial structures',
     ],
     metricLabel: 'Analytical Suite',
     metricValue: 'WEAP · HEC-RAS · GAMS',
@@ -173,19 +180,18 @@ export const CORE_DIVISIONS: DivisionCardData[] = [
     number: '03',
     route: 'advisory-trading',
     divisionKey: 'advisory-training',
-    title: 'Feasibility Studies & Technical Training',
-    subtitle: '2030 Multi-Energy Stations, Bankable Advisory & QHSE',
+    title: 'Feasibility Studies & Training',
+    subtitle: '2030 Multi-Energy Hubs · Advisory · QHSE',
     image: SITE_IMAGES.multiEnergyStation2,
     imageAlt:
       '2030 Multi-Energy Mobility Station combining conventional fuel, EV fast charging, hydrogen dispensers, and solar canopy',
     imageFit: 'cover',
     bullets: [
-      '2030 Multi-Energy station master concepts (Fuel · EV · Green H₂ · Solar)',
-      'Bankable industrial & infrastructure feasibility studies across Oman & GCC',
-      'Specialized workshops in hydrology, GIS, 3D laser scanning & QHSE',
+      '2030 Multi-Energy station concepts (Fuel · EV · H₂ · Solar)',
+      'Bankable feasibility & hydrology / ATEX field training',
     ],
     metricLabel: 'Coverage',
-    metricValue: 'Oman · GCC · Asia · Africa',
+    metricValue: 'Oman · GCC · Asia',
   },
   {
     id: 'industrial-trading',
@@ -193,18 +199,17 @@ export const CORE_DIVISIONS: DivisionCardData[] = [
     route: 'advisory-trading',
     divisionKey: 'industrial-trading',
     title: 'Industrial & Petrochemical Trading',
-    subtitle: 'Precision Metrology Hardware & Strategic Commodities',
+    subtitle: 'Metrology Hardware · Strategic Commodities',
     image: SITE_IMAGES.industrialTradingGraphic,
     imageAlt:
       'Al-Dhafer Precision Metrology Hardware and Strategic Commodities: Industrial & Petrochemical Trading covering FCO/ICPO/LOI documentation, EN590 diesel, urea, sulphur, bitumen, petrochemicals, ATG hardware, and end-to-end logistics',
     imageFit: 'cover',
     bullets: [
-      'Supply of precision metrology, ATG & oilfield equipment',
-      'International sourcing of petrochemicals, bitumen & industrial commodities',
-      'End-to-end logistics and technical after-sales support',
+      'OEM metrology, ATG & oilfield hardware supply',
+      'Bitumen, EN590, petrochemicals & turnkey logistics',
     ],
     metricLabel: 'Supply Chain',
-    metricValue: 'ATEX & ISO Certified OEMs',
+    metricValue: 'ATEX · ISO OEMs',
   },
 ];
 
@@ -212,19 +217,19 @@ export const FIRQ_EXECUTION_PHASES: ExecutionPhase[] = [
   {
     id: 'phase-1',
     code: 'Phase 01',
-    title: 'Phase 01: Site Safety & Barricading',
+    title: '01 · Site Safety & Barricading',
     shortTitle: 'Site Safety & Barricading',
     duration: '00:00 – 00:20',
     photo: SITE_IMAGES.fieldSiteBarricading,
+    photoOrientation: 'portrait',
     photoAlt:
       'Real site safety barricading with Men At Work signage, traffic cones, and caution tape around fuel tank calibration zone',
-    photoCaption: 'Actual HSE Barricading · Cones, Tape & Men At Work Perimeter',
+    photoCaption: 'HSE Barricading · Cones & Gas Clearance',
     summary:
-      'Forecourt hazard zoning, gas-detector clearance, traffic barricading around the underground tank farm, and ATEX-compliant permit verification before manhole opening.',
+      'ATEX hazard zoning, LEL gas testing, and forecourt perimeter control.',
     checklist: [
-      'Isolate target UST dispenser lines & verify LEL gas-free atmosphere',
-      'Deploy safety cones, reflective perimeter barriers & earthing clamps',
-      'Validate tank nominal drawings, manhole collar depth & ATG riser clearance',
+      'LEL gas-free clearance & dispenser isolation',
+      'Safety cones, earthing & riser datum check',
     ],
     telemetry: {
       status: 'HSE Permit Active',
@@ -236,19 +241,19 @@ export const FIRQ_EXECUTION_PHASES: ExecutionPhase[] = [
   {
     id: 'phase-2',
     code: 'Phase 02',
-    title: 'Phase 02: Manhole Scanner Deployment',
+    title: '02 · Manhole Scanner Setup',
     shortTitle: 'Manhole Scanner Deployment',
     duration: '00:20 – 00:40',
     photo: SITE_IMAGES.fieldDeviceSetup,
+    photoOrientation: 'portrait',
     photoAlt:
       'Real ProGauge 3D Ex DOVER FS laser mast mounted on tripod over open underground fuel tank manhole',
-    photoCaption: 'Device Setup · ProGauge 3D Ex Mast Indexed Over Tank Pit',
+    photoCaption: '3DLS Mast · Indexed Over Tank Manhole',
     summary:
-      'Precision lowering of the DOVER FS 3DLS optical head through the standard tank manhole via telescopic mast tripod, locking vertical plumb reference and dip-pipe datum.',
+      'Telescopic DOVER FS 3DLS head plumbed cleanly through the manhole.',
     checklist: [
-      'Mount DOVER FS 3DLS laser head on calibrated vertical mast above manhole',
-      'Index laser datum against official tank gauge hatch & ATG probe seat',
-      'Establish remote telemetry link from safe forecourt perimeter',
+      'Mount 3DLS vertical mast on calibrated tripod',
+      'Lock optical datum against gauge hatch',
     ],
     telemetry: {
       status: 'Datum Locked',
@@ -260,63 +265,87 @@ export const FIRQ_EXECUTION_PHASES: ExecutionPhase[] = [
   {
     id: 'phase-3',
     code: 'Phase 03',
-    title: 'Phase 03: 1.5-Hour 3D Point-Cloud Scan',
+    title: '03 · 1.5h Point-Cloud Scan',
     shortTitle: '1.5-Hour 3D Point-Cloud Scan',
     duration: '00:40 – 01:30',
     photo: SITE_IMAGES.fieldScanningActive,
+    photoOrientation: 'portrait',
     photoAlt:
       'Active DOVER FS ProGauge 3D Ex ATEX laser scanner operating over underground fuel tank manhole in Oman',
-    photoCaption: 'Live 3DLS Scan · Telemetry Connected Over Tank Manhole',
+    photoCaption: 'Live 3DLS Scan · Full Internal Point Cloud',
     summary:
-      'Full 360° high-density LiDAR sweep captures shell deformation, end-cap dishing, longitudinal inclination, and internal baffles to generate API MPMS strapping tables.',
+      '360° LiDAR sweep captures shell tilt, ovality, and end-caps for API MPMS charts.',
     checklist: [
-      'Capture multi-million-point internal 3D geometry across 360° sweep',
-      'Detect floor settlement, shell ovality & exact tank tilt angle',
-      'Compile certified 1 mm / 1 cm incremental strapping table for ATG',
+      'Capture 4.8M internal 3D geometry points',
+      'Verify internal weld seams & baffle clearances',
     ],
     telemetry: {
-      status: 'Strapping Table Ready',
+      status: '360° LiDAR Scanning',
       pointsCollected: '4.8M 3D Points',
       clearance: '99.95% Accuracy',
       tolerance: 'API MPMS Compliant',
+    },
+  },
+  {
+    id: 'phase-4',
+    code: 'Phase 04',
+    title: '04 · Strapping Table Ready',
+    shortTitle: 'Certified 3D Scan & Strapping Chart',
+    duration: '01:30',
+    photo: SITE_IMAGES.strappingTableDeliverable,
+    photoOrientation: 'landscape',
+    photoAlt:
+      'DOVER FS 3DLS forecourt installation paired with completed orthogonal X-Y, X-Z, and Z-Y tank point clouds and strapping chart export',
+    photoCaption: 'Saved Scan Output · X-Z, X-Y & Z-Y Tank Sections',
+    summary:
+      'Verified 3D point cloud exported into 1 mm / 1 cm ATG strapping tables.',
+    checklist: [
+      'Verify orthogonal X-Z, X-Y & Z-Y end-cap sections',
+      'Upload 1 mm strapping table to forecourt ATG console',
+    ],
+    telemetry: {
+      status: 'Deliverable Ready',
+      pointsCollected: '4.8M Verified Mesh',
+      clearance: '99.95% Accuracy',
+      tolerance: '1 mm Strapping Chart',
     },
   },
 ];
 
 export const FIELD_PHOTO_GALLERY = [
   {
-    title: 'DOVER FS ProGauge 3D Ex Unit',
-    caption: 'ATEX Zone 0 certified telescopic laser mast & wheeled tripod',
+    title: 'DOVER FS ProGauge 3D Ex',
+    caption: 'ATEX Zone 0 telescopic laser mast',
     image: SITE_IMAGES.doverDeviceCutout,
     fit: 'contain' as const,
   },
   {
-    title: 'Site Prep & 3DLS Manhole Mounting',
-    caption: 'Preparing tank manhole collar and aligning the 3DLS device on pit',
+    title: '3DLS Manhole Mounting',
+    caption: 'Pit alignment & collar preparation',
     image: SITE_IMAGES.fieldValveChambers,
     fit: 'cover' as const,
   },
   {
-    title: 'Al Maha Station Field Operation',
-    caption: '3DLS deployment & station console audit on live forecourt',
+    title: 'Al Maha Field Operation',
+    caption: 'Live forecourt scan & console audit',
     image: SITE_IMAGES.alMahaStation,
     fit: 'cover' as const,
   },
   {
-    title: 'OOMCO Station Tank Calibration',
-    caption: 'Non-intrusive UST manhole calibration for Oman Oil Marketing',
+    title: 'OOMCO Station Calibration',
+    caption: 'Non-intrusive UST manhole calibration',
     image: SITE_IMAGES.oomcoStation,
     fit: 'cover' as const,
   },
   {
-    title: 'End-of-Scan 3D Tank Sections',
-    caption: 'Completed .ecs scan showing X-Z, X-Y & Z-Y internal point clouds',
+    title: 'End-of-Scan 3D Sections',
+    caption: 'X-Z, X-Y & Z-Y internal point clouds',
     image: SITE_IMAGES.scanResultSections,
     fit: 'contain' as const,
   },
   {
-    title: 'Certified DOVER FS Calibration Report',
-    caption: 'Official axis views, TQR curve & incremental strapping table',
+    title: 'Certified Calibration Report',
+    caption: 'Official axis views & strapping chart',
     image: SITE_IMAGES.scanResultDoverReport,
     fit: 'contain' as const,
   },
@@ -437,10 +466,10 @@ export const ATG_AUDIT_EXHIBITS: ExhibitItem[] = [
 export const HYDROLOGICAL_MODELING_EXHIBITS: ExhibitItem[] = [
   {
     title: 'Wadi Dayqah Reservoir 3D Satellite Model',
-    tag: '3D Basin Terrain',
-    caption: 'High-resolution topography of Wadi Dayqah Dam and upstream catchment in Muscat Governorate.',
-    image: SITE_IMAGES.wadiDayqahSatellite,
-    fit: 'cover',
+    tag: '3D TIN Surface Model',
+    caption: 'Colored 3D TIN terrain & dam elevation model of Wadi Dayqah Dam and upstream catchment in Muscat Governorate.',
+    image: SITE_IMAGES.wadiDayqahColoredTin,
+    fit: 'contain-white',
   },
   {
     title: 'Wadi Dayqah Catchment & Drainage Delineation',
@@ -539,9 +568,9 @@ export const FEASIBILITY_TRADING_EXHIBITS: ExhibitItem[] = [
   {
     title: 'Strategic Water & Urban Master Planning',
     tag: 'Watershed Policy',
-    caption: 'GIS drainage basin delineation supporting infrastructure capital allocation.',
-    image: SITE_IMAGES.wadiDayqahCatchmentMap,
-    fit: 'contain-white',
+    caption: 'Integrated dam, basin hydrology, and urban-agricultural water master planning.',
+    image: SITE_IMAGES.watershedUrbanMasterPlan,
+    fit: 'cover',
   },
   {
     title: 'Industrial Terminal & QHSE Technical Training',

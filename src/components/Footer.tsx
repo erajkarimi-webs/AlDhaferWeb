@@ -64,10 +64,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenQuote }) => {
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('about')}
+                  onClick={() => onNavigate('tank-calibration')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  About
+                  Services
                 </button>
               </li>
               <li>
@@ -85,16 +85,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenQuote }) => {
                   onClick={() => onNavigate('digital-tools')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Digital Tools &amp; Twins
+                  Technology &amp; AI Twins
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('tank-calibration')}
+                  onClick={() => onNavigate('about')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Tank Calibration &amp; ATG
+                  About
                 </button>
               </li>
               <li>
@@ -109,10 +109,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenQuote }) => {
             </ul>
           </div>
 
-          {/* Col 3: Services & AI Platforms */}
+          {/* Col 3: Services & Technology */}
           <div className="lg:col-span-3">
             <h3 className="font-[family-name:var(--font-display)] text-sm font-semibold text-white mb-4">
-              Services &amp; AI Tools
+              Services &amp; Technology
             </h3>
             <ul className="space-y-2.5 text-sm text-slate-300/90">
               <li>

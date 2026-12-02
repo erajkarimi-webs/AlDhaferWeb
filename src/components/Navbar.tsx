@@ -9,7 +9,7 @@ interface NavbarProps {
   onOpenQuote: () => void;
 }
 
-type DropdownKey = 'services' | 'products' | 'digital-tools' | null;
+type DropdownKey = 'services' | 'products' | 'technology' | null;
 
 const SERVICE_LINKS: { label: string; sub: string; route: PageRoute; sectionId?: string }[] = [
   {
@@ -175,32 +175,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           <BrandLogo variant="light" />
         </a>
 
-        {/* Zone 2: Concise Structured Top-Level Navigation */}
+        {/* Zone 2: Buyer-Journey Top-Level Navigation (Services · Products · Technology · About · Contact) */}
         <nav
           aria-label="Primary Navigation"
           className="hidden lg:flex items-center gap-6 xl:gap-8"
         >
-          {/* About */}
-          <button
-            type="button"
-            onClick={() => navigateAndClose('about')}
-            aria-current={activeRoute === 'about' ? 'page' : undefined}
-            className={`relative py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#004A87] ${
-              activeRoute === 'about'
-                ? 'text-[#0A192F] font-semibold'
-                : 'text-slate-600 hover:text-[#0A192F]'
-            }`}
-          >
-            About
-            <span
-              aria-hidden="true"
-              className={`absolute left-0 right-0 bottom-0 h-[2px] transition-opacity ${
-                activeRoute === 'about' ? 'bg-[#004A87] opacity-100' : 'opacity-0'
-              }`}
-            />
-          </button>
-
-          {/* Services Dropdown */}
+          {/* 1. Services Dropdown */}
           <div className="relative">
             <button
               type="button"
@@ -267,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          {/* Products Dropdown */}
+          {/* 2. Products Dropdown */}
           <div className="relative">
             <button
               type="button"
@@ -334,24 +314,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          {/* Digital Tools Dropdown */}
+          {/* 3. Technology Dropdown (AI Digital Twins, Engineering Platforms & 3DLS Metrology) */}
           <div className="relative">
             <button
               type="button"
               onClick={() =>
-                setOpenDropdown((prev) => (prev === 'digital-tools' ? null : 'digital-tools'))
+                setOpenDropdown((prev) => (prev === 'technology' ? null : 'technology'))
               }
-              aria-expanded={openDropdown === 'digital-tools'}
+              aria-expanded={openDropdown === 'technology'}
               className={`relative inline-flex items-center gap-1 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#004A87] ${
-                activeRoute === 'digital-tools' || openDropdown === 'digital-tools'
+                activeRoute === 'digital-tools' || openDropdown === 'technology'
                   ? 'text-[#0A192F] font-semibold'
                   : 'text-slate-600 hover:text-[#0A192F]'
               }`}
             >
-              <span>Digital Tools</span>
+              <span>Technology</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                  openDropdown === 'digital-tools' ? 'rotate-180' : ''
+                  openDropdown === 'technology' ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
               />
@@ -363,15 +343,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               />
             </button>
 
-            {openDropdown === 'digital-tools' && (
+            {openDropdown === 'technology' && (
               <div
                 role="menu"
-                aria-label="Digital Tools Submenu"
-                className="absolute right-0 top-full mt-2 w-[560px] bg-white border border-slate-200 rounded-lg shadow-xl p-3 z-50"
+                aria-label="Technology Submenu"
+                className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[560px] bg-white border border-slate-200 rounded-lg shadow-xl p-3 z-50"
               >
                 <div className="px-2 pb-2.5 border-b border-slate-100 flex items-center justify-between">
                   <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-wider text-slate-500">
-                    AI-Backed Digital Platforms &amp; Engineering Suite
+                    Proprietary AI Technology &amp; Digital Twins
                   </span>
                   <button
                     type="button"
@@ -407,7 +387,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                   <div className="border-l border-slate-100 pl-3">
                     <p className="px-2.5 pb-1.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold uppercase tracking-wider text-[#004A87]">
-                      Engineering &amp; AI Tools
+                      Engineering &amp; AI Platforms
                     </p>
                     <div className="space-y-0.5">
                       {ENGINEERING_TOOL_LINKS.map((item) => (
@@ -427,11 +407,45 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                   </div>
                 </div>
+
+                <div className="mt-2.5 pt-2.5 border-t border-slate-100 px-2 flex items-center justify-between gap-4">
+                  <span className="text-xs text-slate-500">
+                    Field Metrology Core: <strong className="text-[#0A192F]">DOVER FS 3DLS · ATEX</strong>
+                  </span>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigateAndClose('tank-calibration', '3d-laser-scanning')}
+                    className="text-xs font-semibold text-[#004A87] hover:underline cursor-pointer shrink-0"
+                  >
+                    Inspect 3DLS Tech →
+                  </button>
+                </div>
               </div>
             )}
           </div>
 
-          {/* Contact */}
+          {/* 4. About */}
+          <button
+            type="button"
+            onClick={() => navigateAndClose('about')}
+            aria-current={activeRoute === 'about' ? 'page' : undefined}
+            className={`relative py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#004A87] ${
+              activeRoute === 'about'
+                ? 'text-[#0A192F] font-semibold'
+                : 'text-slate-600 hover:text-[#0A192F]'
+            }`}
+          >
+            About
+            <span
+              aria-hidden="true"
+              className={`absolute left-0 right-0 bottom-0 h-[2px] transition-opacity ${
+                activeRoute === 'about' ? 'bg-[#004A87] opacity-100' : 'opacity-0'
+              }`}
+            />
+          </button>
+
+          {/* 5. Contact */}
           <button
             type="button"
             onClick={scrollToContact}
@@ -470,20 +484,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           id="mobile-navigation-drawer"
           className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 max-h-[82vh] overflow-y-auto"
         >
-          <button
-            type="button"
-            onClick={() => navigateAndClose('about')}
-            className={`w-full text-left px-3 py-2.5 rounded-md text-sm font-semibold min-h-[44px] cursor-pointer ${
-              activeRoute === 'about'
-                ? 'bg-[#F8FAFC] text-[#004A87]'
-                : 'text-[#0A192F] hover:bg-slate-50'
-            }`}
-          >
-            About
-          </button>
-
           {/* Mobile Services */}
-          <div className="border-t border-slate-100 pt-1">
+          <div>
             <button
               type="button"
               onClick={() => setMobileGroup((g) => (g === 'services' ? null : 'services'))}
@@ -538,21 +540,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          {/* Mobile Digital Tools */}
+          {/* Mobile Technology */}
           <div className="border-t border-slate-100 pt-1">
             <button
               type="button"
               onClick={() =>
-                setMobileGroup((g) => (g === 'digital-tools' ? null : 'digital-tools'))
+                setMobileGroup((g) => (g === 'technology' ? null : 'technology'))
               }
               className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-[#0A192F] min-h-[44px] cursor-pointer"
             >
-              <span>Digital Tools &amp; Digital Twins</span>
+              <span>Technology (Digital Twins &amp; AI)</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform ${mobileGroup === 'digital-tools' ? 'rotate-180' : ''}`}
+                className={`w-4 h-4 transition-transform ${mobileGroup === 'technology' ? 'rotate-180' : ''}`}
               />
             </button>
-            {mobileGroup === 'digital-tools' && (
+            {mobileGroup === 'technology' && (
               <div className="pl-3 space-y-1 pb-2">
                 {[...DIGITAL_TWIN_LINKS, ...ENGINEERING_TOOL_LINKS].map((item) => (
                   <button
@@ -567,6 +569,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => navigateAndClose('about')}
+            className={`w-full text-left px-3 py-2.5 rounded-md text-sm font-semibold border-t border-slate-100 min-h-[44px] cursor-pointer ${
+              activeRoute === 'about'
+                ? 'bg-[#F8FAFC] text-[#004A87]'
+                : 'text-[#0A192F] hover:bg-slate-50'
+            }`}
+          >
+            About
+          </button>
 
           <button
             type="button"

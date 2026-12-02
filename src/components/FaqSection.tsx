@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { HOME_FAQS } from '../data/companyData';
+import { SubsectionHeading } from './SectionHeading';
 
 export const FaqSection: React.FC = () => {
   const [openId, setOpenId] = useState<string>(HOME_FAQS[0].id);
@@ -16,29 +17,23 @@ export const FaqSection: React.FC = () => {
     <section
       id="technical-faq"
       aria-labelledby="faq-heading"
-      className="bg-white py-16 lg:py-24"
+      className="bg-white py-14 lg:py-20"
     >
       <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
-            <p className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.12em] text-[#004A87]">
-              Technical Specifications &amp; Compliance
-            </p>
-            <h2
-              id="faq-heading"
-              className="mt-2 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold tracking-tight text-[#0A192F]"
+        <SubsectionHeading
+          parentLabel="04 / About · Specifications & Compliance"
+          title="Frequently Asked Questions"
+          headingId="faq-heading"
+          rightSlot={
+            <button
+              type="button"
+              onClick={() => setShowExtended((prev) => !prev)}
+              className="text-sm font-semibold text-[#004A87] hover:text-[#0A192F] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              Frequently Asked Questions
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowExtended((prev) => !prev)}
-            className="text-sm font-semibold text-[#004A87] hover:text-[#0A192F] transition-colors self-start sm:self-auto cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {showExtended ? 'Show Core Questions (3)' : 'View All Technical FAQs (6)'}
-          </button>
-        </div>
+              {showExtended ? 'Show Core (3)' : 'View All FAQs (6)'}
+            </button>
+          }
+        />
 
         <div className="divide-y divide-slate-200 border-y border-slate-200">
           {visibleFaqs.map((faq) => {

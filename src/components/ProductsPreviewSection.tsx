@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Cpu, Gauge, Layers, Radio } from 'lucide-react';
 import { PRODUCT_CATALOG, PageRoute } from '../data/companyData';
+import { MenuSectionHeading } from './SectionHeading';
 
 interface ProductsPreviewSectionProps {
   onNavigate: (route: PageRoute, sectionId?: string) => void;
@@ -13,6 +14,13 @@ const PRODUCT_ICONS = {
   'digital-twins': Cpu,
 } as const;
 
+const PRODUCT_COMPACT_SPECS = {
+  atg: 'ATEX Zone 0 · Forecourt Instrumentation',
+  consoles: 'Touchscreen · Multi-Tank SCADA',
+  probes: 'RF Wireless · RS485 · EXd',
+  'digital-twins': 'TwinStream · FRetail · GeoEnergy',
+} as const;
+
 export const ProductsPreviewSection: React.FC<ProductsPreviewSectionProps> = ({
   onNavigate,
 }) => {
@@ -20,31 +28,25 @@ export const ProductsPreviewSection: React.FC<ProductsPreviewSectionProps> = ({
     <section
       id="products-preview"
       aria-labelledby="products-preview-heading"
-      className="bg-white py-16 lg:py-20 border-b border-slate-200"
+      className="bg-[#F8FAFC] py-14 lg:py-20 border-y border-slate-200"
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-          <div className="max-w-2xl">
-            <p className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.12em] text-[#004A87]">
-              Certified Metrology Hardware &amp; Software Suite
-            </p>
-            <h2
-              id="products-preview-heading"
-              className="mt-2 font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-tight text-[#0A192F] text-balance"
+        <MenuSectionHeading
+          index="02"
+          menuTitle="Products"
+          subsectionTitle="ATG Systems, MagLink Consoles, Probes & Digital Twins"
+          headingId="products-preview-heading"
+          rightSlot={
+            <button
+              type="button"
+              onClick={() => onNavigate('products')}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#004A87] hover:text-[#0A192F] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Products: ATG Systems, Consoles, Probes &amp; Digital Twins
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('products')}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#004A87] hover:text-[#0A192F] self-start lg:self-auto whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            View Complete Products Catalog
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
+              View Products Catalog
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          }
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {PRODUCT_CATALOG.map((item) => {
@@ -53,24 +55,24 @@ export const ProductsPreviewSection: React.FC<ProductsPreviewSectionProps> = ({
               item.id === 'atg'
                 ? 'ATG Systems'
                 : item.id === 'consoles'
-                  ? 'Consoles (MagLink LX)'
+                  ? 'Consoles'
                   : item.id === 'probes'
-                    ? 'Probes (XMT Series)'
+                    ? 'Probes'
                     : 'Digital Twins';
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate('products', item.sectionId)}
-                className="group text-left bg-[#F8FAFC] hover:bg-white border border-slate-200 hover:border-[#004A87]/60 rounded-lg overflow-hidden flex flex-col justify-between transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004A87]"
+                className="group text-left bg-white hover:bg-white border border-slate-200 hover:border-[#004A87]/70 rounded-lg overflow-hidden flex flex-col justify-between transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004A87]"
               >
                 <div>
                   <div
-                    className={`aspect-[16/10] overflow-hidden border-b border-slate-200 ${
+                    className={`aspect-[4/3] overflow-hidden border-b border-slate-100 ${
                       item.secondaryImage
-                        ? 'bg-white p-2.5 flex items-center justify-center gap-3'
+                        ? 'bg-white p-3 flex items-center justify-center gap-3'
                         : item.imageFit === 'contain-white'
-                          ? 'bg-white p-3'
+                          ? 'bg-white p-3.5'
                           : 'bg-slate-900'
                     }`}
                   >
@@ -96,21 +98,21 @@ export const ProductsPreviewSection: React.FC<ProductsPreviewSectionProps> = ({
                     )}
                   </div>
                   <div className="p-5">
-                    <div className="flex items-center gap-2 text-xs font-[family-name:var(--font-mono)] text-[#004A87] uppercase tracking-wider">
+                    <div className="flex items-center gap-2 text-[11px] font-[family-name:var(--font-mono)] text-[#004A87] uppercase tracking-wider">
                       <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{item.code}</span>
                     </div>
-                    <h3 className="mt-2 font-[family-name:var(--font-display)] text-lg font-bold text-[#0A192F] group-hover:text-[#004A87]">
+                    <h4 className="mt-1.5 font-[family-name:var(--font-display)] text-lg font-bold text-[#0A192F] group-hover:text-[#004A87]">
                       {shortTitle}
-                    </h3>
-                    <p className="mt-2 text-xs text-slate-600 leading-relaxed line-clamp-3">
-                      {item.tagline}
+                    </h4>
+                    <p className="mt-1.5 text-xs text-slate-600 leading-snug">
+                      {PRODUCT_COMPACT_SPECS[item.id]}
                     </p>
                   </div>
                 </div>
 
-                <div className="px-5 py-3 border-t border-slate-200/80 bg-white flex items-center justify-between text-xs font-semibold text-[#004A87]">
-                  <span>Inspect Specifications</span>
+                <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between text-xs font-semibold text-[#004A87]">
+                  <span>Specifications</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
               </button>
