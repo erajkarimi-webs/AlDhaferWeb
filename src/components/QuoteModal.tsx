@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Copy, Loader2, X } from 'lucide-react';
 import {
+  buildProposalPlainText,
+  CORPORATE_INQUIRY_EMAIL,
   createProposalReference,
+  parseEmailApiResponse,
   ProposalRequestInput,
   ServiceDivision,
   SubmittedProposal,
@@ -29,7 +32,13 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
     scopeSummary: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof ProposalRequestInput, string>>>({});
-  const [submitted, setSubmitted] = useState<SubmittedProposal | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<{
+    proposal: SubmittedProposal;
+    serverMessage: string;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -48,29 +57,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const validation = validateProposalRequest(form);
-    if (!validation.valid) {
-      setErrors(validation.errors);
-      return;
-    }
-
-    setErrors({});
-    setSubmitted({
-      referenceId: createProposalReference(form.division),
-      submittedAt: new Date().toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      }),
-      input: { ...form },
-    });
-  };
-
-  const handleResetAndClose = () => {
-    setSubmitted(null);
-    setErrors({});
+  const resetFormFields = () => {
     setForm({
       fullName: '',
       organization: '',
@@ -80,6 +67,87 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
       location: 'Muscat, Oman',
       scopeSummary: '',
     });
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const validation = validateProposalRequest(form);
+    if (!validation.valid) {
+      setErrors(validation.errors);
+      setSubmitError(null);
+      return;
+    }
+
+    const referenceId = createProposalReference(form.division);
+    const formElement = e.currentTarget;
+    const formData = new FormData(formElement);
+    formData.set('formType', 'proposal');
+    formData.set('referenceId', referenceId);
+
+    const submittedSnapshot: SubmittedProposal = {
+      referenceId,
+      submittedAt: new Date().toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }),
+      input: { ...form },
+    };
+
+    setErrors({});
+    setSubmitError(null);
+    setCopied(false);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('send-email.php', {
+        method: 'POST',
+        body: formData,
+      });
+      const rawText = await response.text();
+      const result = parseEmailApiResponse(rawText, response.ok);
+
+      if (!response.ok || result.status !== 'success') {
+        setSubmitError(result.message);
+        return;
+      }
+
+      const finalProposal: SubmittedProposal = {
+        ...submittedSnapshot,
+        referenceId: result.referenceId || submittedSnapshot.referenceId,
+      };
+
+      resetFormFields();
+      setSubmitted({
+        proposal: finalProposal,
+        serverMessage: result.message,
+      });
+    } catch {
+      setSubmitError(
+        `Network error while sending your proposal request. Please try again or reach us at ${CORPORATE_INQUIRY_EMAIL}.`,
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCopyDetails = async () => {
+    if (!submitted) return;
+    try {
+      await navigator.clipboard?.writeText(buildProposalPlainText(submitted.proposal));
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const handleResetAndClose = () => {
+    setSubmitted(null);
+    setSubmitError(null);
+    setIsSubmitting(false);
+    setCopied(false);
+    setErrors({});
+    resetFormFields();
     onClose();
   };
 
@@ -114,17 +182,22 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
         </div>
 
         {submitted ? (
-          <div className="p-6 sm:p-8 space-y-5">
+          <div className="p-6 sm:p-8 space-y-5" role="status" aria-live="polite">
             <div className="flex items-start gap-3">
               <CheckCircle2 className="w-6 h-6 text-[#004A87] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#0A192F]">
-                  Proposal Request Logged
+                  Proposal Request Sent
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                  Our engineering desk in Muscat will review your scope and respond to{' '}
-                  <strong className="text-[#0A192F]">{submitted.input.email}</strong> within one
-                  business day (Sun–Thu, 9:00 AM – 5:00 PM GST).
+                  {submitted.serverMessage} Our engineering desk in Muscat will review your scope
+                  for{' '}
+                  <strong className="text-[#0A192F]">
+                    {submitted.proposal.input.organization}
+                  </strong>{' '}
+                  and reply to{' '}
+                  <strong className="text-[#0A192F]">{submitted.proposal.input.email}</strong>{' '}
+                  within one business day (Sun–Thu, 9:00 AM – 5:00 PM GST).
                 </p>
               </div>
             </div>
@@ -133,18 +206,35 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
               <div>
                 <dt className="text-xs text-slate-500">Reference ID</dt>
                 <dd className="font-[family-name:var(--font-mono)] font-semibold text-[#0A192F] tabular-nums">
-                  {submitted.referenceId}
+                  {submitted.proposal.referenceId}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Organization</dt>
+                <dt className="text-xs text-slate-500">Delivered To</dt>
                 <dd className="font-semibold text-[#0A192F] truncate">
-                  {submitted.input.organization}
+                  {CORPORATE_INQUIRY_EMAIL}
                 </dd>
               </div>
             </dl>
 
-            <div className="pt-2 flex justify-end gap-3">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={handleCopyDetails}
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0A192F] bg-slate-100 hover:bg-slate-200 rounded-md transition-colors cursor-pointer"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-4 h-4 text-[#004A87]" aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" aria-hidden="true" />
+                    Copy Details
+                  </>
+                )}
+              </button>
               <button
                 type="button"
                 onClick={handleResetAndClose}
@@ -156,6 +246,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="p-6 sm:p-8 space-y-4">
+            <input type="hidden" name="formType" value="proposal" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
@@ -166,6 +257,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 </label>
                 <input
                   id="quote-fullname"
+                  name="fullName"
                   type="text"
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -186,6 +278,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 </label>
                 <input
                   id="quote-org"
+                  name="organization"
                   type="text"
                   value={form.organization}
                   onChange={(e) => setForm({ ...form, organization: e.target.value })}
@@ -208,6 +301,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 </label>
                 <input
                   id="quote-email"
+                  name="email"
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -226,6 +320,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 </label>
                 <input
                   id="quote-phone"
+                  name="phone"
                   type="tel"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -246,6 +341,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 </label>
                 <select
                   id="quote-division"
+                  name="division"
                   value={form.division}
                   onChange={(e) =>
                     setForm({ ...form, division: e.target.value as ServiceDivision })
@@ -268,6 +364,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 </label>
                 <input
                   id="quote-location"
+                  name="location"
                   type="text"
                   value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
@@ -286,6 +383,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
               </label>
               <textarea
                 id="quote-scope"
+                name="scopeSummary"
                 rows={3}
                 value={form.scopeSummary}
                 onChange={(e) => setForm({ ...form, scopeSummary: e.target.value })}
@@ -297,15 +395,33 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
               )}
             </div>
 
+            {submitError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 p-3 rounded-md bg-red-50 border border-red-200 text-xs text-[#B42318]"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{submitError}</span>
+              </div>
+            )}
+
             <div className="pt-3 flex items-center justify-between gap-4 border-t border-slate-100">
               <span className="text-xs text-slate-500">
-                Direct desk: +968-91175743 · info@aldhaferinternational.com
+                Direct desk: +968-91175743 · {CORPORATE_INQUIRY_EMAIL}
               </span>
               <button
                 type="submit"
-                className="px-6 py-2.5 text-sm font-semibold text-white bg-[#004A87] hover:bg-[#0A192F] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#004A87] hover:bg-[#0A192F] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Submit Proposal Request
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    Sending Request...
+                  </>
+                ) : (
+                  'Submit Proposal Request'
+                )}
               </button>
             </div>
           </form>

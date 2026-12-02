@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { PageRoute } from '../data/companyData';
-import { validateQuickEmail } from '../utils/inquiryLogic';
+import {
+  CORPORATE_INQUIRY_EMAIL,
+  parseEmailApiResponse,
+  validateQuickEmail,
+} from '../utils/inquiryLogic';
 import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
@@ -10,20 +14,52 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenQuote }) => {
   const [quickEmail, setQuickEmail] = useState('');
+  const [isSending, setIsSending] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [emailSubmitted, setEmailSubmitted] = useState<string | null>(null);
 
-  const handleQuickSubmit = (e: React.FormEvent) => {
+  const handleQuickSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const err = validateQuickEmail(quickEmail);
+    const cleaned = quickEmail.trim();
+    const err = validateQuickEmail(cleaned);
     if (err) {
       setEmailError(err);
       setEmailSubmitted(null);
       return;
     }
+
+    const formData = new FormData(e.currentTarget);
+    formData.set('formType', 'callback');
+    formData.set('email', cleaned);
+
     setEmailError(null);
-    setEmailSubmitted(quickEmail.trim());
-    setQuickEmail('');
+    setEmailSubmitted(null);
+    setIsSending(true);
+
+    try {
+      const response = await fetch('send-email.php', {
+        method: 'POST',
+        body: formData,
+      });
+      const rawText = await response.text();
+      const result = parseEmailApiResponse(rawText, response.ok);
+
+      if (!response.ok || result.status !== 'success') {
+        setEmailError(result.message);
+        return;
+      }
+
+      setQuickEmail('');
+      setEmailSubmitted(
+        `Callback request sent to ${CORPORATE_INQUIRY_EMAIL} for ${cleaned}.`,
+      );
+    } catch {
+      setEmailError(
+        `Network error while sending callback request. Please contact ${CORPORATE_INQUIRY_EMAIL}.`,
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -180,12 +216,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenQuote }) => {
             <p className="text-slate-400">Hours: Sun–Thu, 9:00 AM – 5:00 PM</p>
 
             <form onSubmit={handleQuickSubmit} noValidate className="pt-2 space-y-2">
+              <input type="hidden" name="formType" value="callback" />
               <label htmlFor="footer-email" className="sr-only">
                 Business email for engineering callback
               </label>
               <div className="flex gap-2">
                 <input
                   id="footer-email"
+                  name="email"
                   type="email"
                   value={quickEmail}
                   onChange={(e) => setQuickEmail(e.target.value)}
@@ -194,15 +232,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenQuote }) => {
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-2 text-xs font-semibold bg-[#004A87] hover:bg-[#005aa3] text-white rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                  disabled={isSending}
+                  className="px-3.5 py-2 text-xs font-semibold bg-[#004A87] hover:bg-[#005aa3] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Send
+                  {isSending ? 'Sending...' : 'Send'}
                 </button>
               </div>
-              {emailError && <p className="text-xs text-[#FCA5A5]">{emailError}</p>}
+              {emailError && (
+                <p role="alert" className="text-xs text-[#FCA5A5] leading-relaxed">
+                  {emailError}
+                </p>
+              )}
               {emailSubmitted && (
-                <p className="text-xs text-slate-200">
-                  Callback logged for <span className="font-semibold">{emailSubmitted}</span>.
+                <p role="status" className="text-xs text-slate-200 leading-relaxed">
+                  {emailSubmitted}
                 </p>
               )}
             </form>

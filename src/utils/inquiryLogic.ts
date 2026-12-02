@@ -64,6 +64,15 @@ export function validateQuickEmail(email: string): string | null {
   return null;
 }
 
+export const CORPORATE_INQUIRY_EMAIL = 'info@aldhaferinternational.com';
+
+export const DIVISION_LABELS: Record<ServiceDivision, string> = {
+  'tank-calibration': 'Tank Calibration & ATG',
+  'civil-water': 'Civil & Water Engineering',
+  'advisory-training': 'Feasibility & Training',
+  'industrial-trading': 'Industrial Trading',
+};
+
 export function createProposalReference(
   division: ServiceDivision,
   timestampMs: number = Date.now(),
@@ -76,6 +85,62 @@ export function createProposalReference(
   };
   const suffix = String(timestampMs).slice(-5);
   return `${prefixMap[division]}-2026-${suffix}`;
+}
+
+export interface EmailApiResponse {
+  status: 'success' | 'error';
+  message: string;
+  referenceId?: string;
+}
+
+export function buildProposalPlainText(submitted: SubmittedProposal): string {
+  const { referenceId, submittedAt, input } = submitted;
+  const divisionLabel = DIVISION_LABELS[input.division] ?? input.division;
+
+  return [
+    `Reference ID: ${referenceId}`,
+    `Submitted Date: ${submittedAt}`,
+    `Service Division: ${divisionLabel}`,
+    `Full Name: ${input.fullName.trim()}`,
+    `Company / Authority: ${input.organization.trim()}`,
+    `Corporate Email: ${input.email.trim()}`,
+    `Direct Phone: ${input.phone.trim() || 'Not provided'}`,
+    `Project Location: ${input.location.trim() || 'Muscat, Oman'}`,
+    '',
+    'Technical Scope & Tank / Site Details:',
+    input.scopeSummary.trim(),
+  ].join('\n');
+}
+
+export function parseEmailApiResponse(rawText: string, httpOk: boolean): EmailApiResponse {
+  try {
+    const parsed = JSON.parse(rawText) as Partial<EmailApiResponse>;
+    if (
+      parsed &&
+      (parsed.status === 'success' || parsed.status === 'error') &&
+      typeof parsed.message === 'string'
+    ) {
+      if (!httpOk && parsed.status === 'success') {
+        return {
+          status: 'error',
+          message: 'Server returned an unexpected status while sending your inquiry.',
+        };
+      }
+      return {
+        status: parsed.status,
+        message: parsed.message,
+        referenceId: typeof parsed.referenceId === 'string' ? parsed.referenceId : undefined,
+      };
+    }
+  } catch {
+    // Non-JSON response (e.g., local Vite static preview without PHP runtime)
+  }
+
+  return {
+    status: 'error',
+    message:
+      'Unable to reach the email server (send-email.php). If running locally without PHP, deploy to Hostinger or contact info@aldhaferinternational.com directly.',
+  };
 }
 
 export interface VolumetricAuditParams {

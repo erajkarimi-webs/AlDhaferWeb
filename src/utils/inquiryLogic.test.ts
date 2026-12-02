@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildProposalPlainText,
   calculateVolumetricAudit,
   createProposalReference,
+  parseEmailApiResponse,
   validateProposalRequest,
   validateQuickEmail,
 } from './inquiryLogic';
@@ -49,6 +51,54 @@ test('validateQuickEmail validates business email format', () => {
 test('createProposalReference formats deterministic division-prefixed reference', () => {
   const ref = createProposalReference('civil-water', 1765432109876);
   assert.equal(ref, 'ADC-WRE-2026-09876');
+});
+
+test('buildProposalPlainText formats clean engineering inquiry summary', () => {
+  const submitted = {
+    referenceId: 'ADT-3DLS-2026-12345',
+    submittedAt: '02 Dec 2026',
+    input: {
+      fullName: 'Tariq Al-Balushi',
+      organization: 'Oman Oil Marketing',
+      email: 'tariq@oomco.om',
+      phone: '+968 9123 4567',
+      division: 'tank-calibration' as const,
+      location: 'Muscat, Oman',
+      scopeSummary: '3D laser scan for 4 underground fuel tanks.',
+    },
+  };
+
+  const plain = buildProposalPlainText(submitted);
+  assert.ok(plain.includes('Reference ID: ADT-3DLS-2026-12345'));
+  assert.ok(plain.includes('Service Division: Tank Calibration & ATG'));
+  assert.ok(plain.includes('Full Name: Tariq Al-Balushi'));
+});
+
+test('parseEmailApiResponse handles PHP JSON success, error, and non-PHP fallback', () => {
+  const ok = parseEmailApiResponse(
+    JSON.stringify({
+      status: 'success',
+      message: 'Delivered to info@aldhaferinternational.com.',
+      referenceId: 'ADT-3DLS-2026-12345',
+    }),
+    true,
+  );
+  assert.equal(ok.status, 'success');
+  assert.equal(ok.referenceId, 'ADT-3DLS-2026-12345');
+
+  const serverErr = parseEmailApiResponse(
+    JSON.stringify({
+      status: 'error',
+      message: 'Please enter a valid corporate email address.',
+    }),
+    false,
+  );
+  assert.equal(serverErr.status, 'error');
+  assert.equal(serverErr.message, 'Please enter a valid corporate email address.');
+
+  const rawPhp = parseEmailApiResponse('<?php declare(strict_types=1);', true);
+  assert.equal(rawPhp.status, 'error');
+  assert.ok(rawPhp.message.includes('send-email.php'));
 });
 
 test('calculateVolumetricAudit accurately quantifies 99.95% calibration improvement and 1.5h/tank schedule', () => {
