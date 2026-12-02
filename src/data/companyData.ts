@@ -83,6 +83,7 @@ export const SITE_IMAGES = {
     '/assets/aistudio/Creating_a_watershed_with_dam_74ae567b_2K_1edbb963.jpg',
   tankCalibrationProcess: '/assets/aistudio/Tank_Calibraton_by_AlDhafer_3DLS_69b970df.webp',
   engineeringWorkflow: '/assets/aistudio/AlDhafer_Workflow_from_Idea_to_Future_664a5ff8.webp',
+  advisoryHeroWorkflow: '/assets/aistudio/image_2e56afa5.png',
   gisRasterServices: '/assets/aistudio/GIS_and_Water_Resources_Services_43010ccf.webp',
   multiEnergyStation1: '/assets/aistudio/Multi-Energy_Stations_Concept_for_2030_-_1_3d1e39f8.webp',
   multiEnergyStation2: '/assets/aistudio/Multi-Energy_Stations_Concept_for_2030_-_2_55eaeb9c.webp',

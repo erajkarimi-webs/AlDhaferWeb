@@ -674,7 +674,7 @@ export const DivisionDetailPages: React.FC<DivisionDetailPagesProps> = ({
           </button>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.12em] text-slate-300">
                 Divisions 03 &amp; 04 · Feasibility, Training &amp; Industrial Supply
               </p>
@@ -697,11 +697,11 @@ export const DivisionDetailPages: React.FC<DivisionDetailPagesProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-6">
               <div className="aspect-[16/10] rounded-lg overflow-hidden border border-white/15 bg-white p-1.5">
                 <img
-                  src={SITE_IMAGES.wadiDayqahUpperTin}
-                  alt="Colored 3D TIN terrain elevation model for Wadi Dayqah Dam and Upper Dam Sites 1, 2, and 3"
+                  src={SITE_IMAGES.advisoryHeroWorkflow}
+                  alt="Engineering workflow from idea and hand calculations through 3D hydraulic modeling and construction to safer communities"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-contain"
                 />
