@@ -66,6 +66,22 @@ export function validateQuickEmail(email: string): string | null {
 
 export const CORPORATE_INQUIRY_EMAIL = 'info@aldhaferinternational.com';
 
+/** Express route (server/sendEmail.ts) that delivers quote and callback forms. */
+export const EMAIL_API_ENDPOINT = '/api/send-email';
+
+/** POST a form submission as JSON to the email API and parse the reply. */
+export async function postEmailRequest(
+  payload: Record<string, string>,
+): Promise<{ httpOk: boolean; result: EmailApiResponse }> {
+  const response = await fetch(EMAIL_API_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const rawText = await response.text();
+  return { httpOk: response.ok, result: parseEmailApiResponse(rawText, response.ok) };
+}
+
 export const DIVISION_LABELS: Record<ServiceDivision, string> = {
   'tank-calibration': 'Tank Calibration & ATG',
   'civil-water': 'Civil & Water Engineering',
@@ -133,13 +149,13 @@ export function parseEmailApiResponse(rawText: string, httpOk: boolean): EmailAp
       };
     }
   } catch {
-    // Non-JSON response (e.g., local Vite static preview without PHP runtime)
+    // Non-JSON response (e.g., plain Vite preview without the Express server)
   }
 
   return {
     status: 'error',
     message:
-      'Unable to reach the email server (send-email.php). If running locally without PHP, deploy to Hostinger or contact info@aldhaferinternational.com directly.',
+      'Unable to reach the email server (/api/send-email). Please email info@aldhaferinternational.com directly or call +968-91175743.',
   };
 }
 

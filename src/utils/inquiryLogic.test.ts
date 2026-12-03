@@ -96,9 +96,9 @@ test('parseEmailApiResponse handles PHP JSON success, error, and non-PHP fallbac
   assert.equal(serverErr.status, 'error');
   assert.equal(serverErr.message, 'Please enter a valid corporate email address.');
 
-  const rawPhp = parseEmailApiResponse('<?php declare(strict_types=1);', true);
-  assert.equal(rawPhp.status, 'error');
-  assert.ok(rawPhp.message.includes('send-email.php'));
+  const nonJson = parseEmailApiResponse('<!doctype html><html></html>', true);
+  assert.equal(nonJson.status, 'error');
+  assert.ok(nonJson.message.includes('/api/send-email'));
 });
 
 test('calculateVolumetricAudit accurately quantifies 99.95% calibration improvement and 1.5h/tank schedule', () => {
