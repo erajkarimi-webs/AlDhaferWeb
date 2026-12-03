@@ -135,19 +135,71 @@ const TOOLS: WebMcpTool[] = [
   },
 ];
 
-export function registerWebMcpTools(): void {
+/**
+ * Attributes for declarative WebMCP on a <form> (toolname / tooldescription).
+ * Spread onto the element: `<form {...declarativeTool(...)}>`.
+ */
+export function declarativeTool(
+  name: string,
+  description: string,
+): { toolname: string; tooldescription: string } {
+  return { toolname: name, tooldescription: description };
+}
+
+let registered: ModelContext | undefined;
+
+function tryRegister(): boolean {
   const mc =
     typeof navigator !== 'undefined'
       ? (navigator as unknown as { modelContext?: ModelContext }).modelContext
       : undefined;
-  if (!mc) return;
-  try {
-    if (typeof mc.registerTool === 'function') {
-      for (const tool of TOOLS) mc.registerTool(tool);
-    } else if (typeof mc.provideContext === 'function') {
-      mc.provideContext({ tools: TOOLS });
+  if (!mc) return false;
+  if (registered === mc) return true;
+  // Tools already registered by the inline script in index.html.
+  const inline = (window as unknown as { __webmcpInline?: string[] }).__webmcpInline ?? [];
+  if (typeof mc.registerTool === 'function') {
+    // One tool failing (e.g. a duplicate name) must not block the others.
+    for (const tool of TOOLS) {
+      if (inline.includes(tool.name)) continue;
+      try {
+        mc.registerTool(tool);
+      } catch (err) {
+        console.warn(`WebMCP: could not register ${tool.name}`, err);
+      }
     }
-  } catch (err) {
-    console.warn('WebMCP registration failed', err);
+  } else if (typeof mc.provideContext === 'function') {
+    try {
+      mc.provideContext({ tools: TOOLS });
+    } catch (err) {
+      console.warn('WebMCP registration failed', err);
+      return false;
+    }
+  } else {
+    return false;
   }
+  registered = mc;
+  return true;
+}
+
+/**
+ * Registers the tools as soon as navigator.modelContext exists. Runs at once
+ * on page load; if the API is injected later (an extension or polyfill that
+ * loads after the page), it retries on DOMContentLoaded, load and for a few
+ * seconds after. No-op in browsers without WebMCP.
+ */
+export function registerWebMcpTools(): void {
+  if (typeof window === 'undefined') return;
+  if (tryRegister()) return;
+
+  const retry = () => {
+    tryRegister();
+  };
+  document.addEventListener('DOMContentLoaded', retry, { once: true });
+  window.addEventListener('load', retry, { once: true });
+
+  let attempts = 0;
+  const timer = window.setInterval(() => {
+    attempts += 1;
+    if (tryRegister() || attempts >= 20) window.clearInterval(timer);
+  }, 250);
 }
