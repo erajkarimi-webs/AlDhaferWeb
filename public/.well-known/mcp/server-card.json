@@ -1,122 +1,64 @@
 {
-  "@context": "https://schema.org",
-  "@type": ["Organization", "LocalBusiness", "EngineeringFirm"],
-  "@id": "https://aldhaferinternational.com/#organization",
-  "name": "Al-Dhafer International",
-  "legalName": "Al-Dhafer International for Investment & Development LLC",
-  "alternateName": "Al-Dhafer",
-  "url": "https://aldhaferinternational.com/",
-  "logo": "https://aldhaferinternational.com/assets/al-dhafer-logo.png",
-  "description": "Al-Dhafer International for Investment & Development LLC delivers 99.95% accurate DOVER 3D laser tank calibration, ATG systems, and civil & water resources engineering in Muscat, Oman.",
-  "slogan": "3D Laser Tank Calibration, Water Engineering & AI Twins",
-  "foundingDate": "2017",
-  "email": "info@aldhaferinternational.com",
-  "telephone": "+968-91175743",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Al Hail North St., Seeb",
-    "addressLocality": "Muscat",
-    "postalCode": "121",
-    "addressCountry": "OM"
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "name": "com.aldhaferinternational/site",
+  "title": "Al-Dhafer International",
+  "version": "1.0.0",
+  "description": "Read-only access to Al-Dhafer International (Muscat, Oman) company information, services, contact details and site content as Markdown.",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "com.aldhaferinternational/site",
+    "title": "Al-Dhafer International",
+    "version": "1.0.0"
   },
-  "contactPoint": [
+  "endpoint": "https://aldhaferinternational.com/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://aldhaferinternational.com/mcp"
+  },
+  "remotes": [
+    { "type": "streamable-http", "url": "https://aldhaferinternational.com/mcp" }
+  ],
+  "capabilities": {
+    "tools": { "listChanged": false },
+    "resources": { "subscribe": false, "listChanged": false }
+  },
+  "authentication": { "required": false, "schemes": [] },
+  "tools": [
     {
-      "@type": "ContactPoint",
-      "contactType": "sales",
-      "email": "info@aldhaferinternational.com",
-      "telephone": "+968-91175743",
-      "url": "https://aldhaferinternational.com/contact",
-      "areaServed": ["OM", "SA"],
-      "availableLanguage": ["English", "Arabic"],
-      "hoursAvailable": {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-        "opens": "09:00",
-        "closes": "17:00"
-      }
+      "name": "get_company_profile",
+      "title": "Company profile",
+      "description": "Summary of Al-Dhafer International: services, key facts, divisions, clients, FAQs and contact details (Markdown).",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "get_contact_details",
+      "title": "Contact details",
+      "description": "Address, email, phone number and office hours of Al-Dhafer International in Muscat, Oman.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "search_site",
+      "title": "Search website",
+      "description": "Keyword search across the company profile and site guide. Returns matching sections.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "minLength": 2, "description": "Words to search for, e.g. \"ATG probes\" or \"flood\"." }
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
     }
   ],
-  "areaServed": ["Oman", "Saudi Arabia", "GCC"],
-  "sameAs": [
-    "https://www.linkedin.com/company/aldhafer-international-for-investment-and-development-llc/",
-    "https://github.com/erajkarimi-webs"
+  "resources": [
+    { "uri": "https://aldhaferinternational.com/index.md", "name": "home", "title": "Company profile", "mimeType": "text/markdown" },
+    { "uri": "https://aldhaferinternational.com/llms.txt", "name": "llms", "title": "Site guide for AI agents", "mimeType": "text/plain" }
   ],
-  "knowsAbout": [
-    "DOVER FS 3D Laser Tank Calibration",
-    "Automatic Tank Gauging (ATG)",
-    "API MPMS strapping tables",
-    "Fuel inventory and wetstock reconciliation",
-    "Water Resources Engineering",
-    "Hydrological Modeling",
-    "Flood Risk Modeling",
-    "Feasibility Studies"
-  ],
-  "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "Engineering services and products",
-    "itemListElement": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "@id": "https://aldhaferinternational.com/tank-calibration#service",
-          "name": "DOVER FS 3D Laser Tank Calibration (3DLS)",
-          "serviceType": "Fuel tank calibration",
-          "description": "Non-intrusive 3D laser calibration of underground (UST) and aboveground (AST) fuel tanks with the DOVER FS ProGauge 3D Ex scanner: 99.95% volumetric accuracy (≤ 0.05% residual band) in about 1.5 hours per underground tank, no confined-space entry, API MPMS strapping tables with a 12-month warranty. 1,000+ tanks calibrated.",
-          "url": "https://aldhaferinternational.com/tank-calibration#3d-laser-scanning"
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "@id": "https://aldhaferinternational.com/tank-calibration#atg-service",
-          "name": "ProGauge ATG Audits & Smart Fuel Inventory Reconciliation",
-          "serviceType": "Automatic tank gauging audit and wetstock reconciliation",
-          "description": "Automatic Tank Gauging (ATG) commissioning and audits, console and dip-chart reconciliation, ATG datum alignment and wetstock shift reconciliation, plus the TwinStream fuel inventory digital twin.",
-          "url": "https://aldhaferinternational.com/tank-calibration#atg-audits"
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "@id": "https://aldhaferinternational.com/civil-water#service",
-          "name": "Civil & Water Resources (Hydrological) Engineering",
-          "serviceType": "Water resources and civil engineering consultancy",
-          "description": "Hydrological and flood risk modeling (HEC-HMS, HEC-RAS, GIS), dam safety and multi-reservoir optimization, desalination and decentralized wastewater, and turnkey building and industrial structures via the Modern Blue Horizon JV.",
-          "url": "https://aldhaferinternational.com/civil-water#hydrological-modeling"
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "@id": "https://aldhaferinternational.com/advisory-trading#feasibility",
-          "name": "Feasibility Studies & Technical Training",
-          "serviceType": "Feasibility studies and engineering training",
-          "description": "Bankable feasibility studies (water, renewable energy and storage, industrial manufacturing, 2030 multi-energy mobility hubs) and professional engineering, 3D laser calibration and QHSE training.",
-          "url": "https://aldhaferinternational.com/advisory-trading#feasibility-studies"
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "@id": "https://aldhaferinternational.com/advisory-trading#trading",
-          "name": "Industrial & Petrochemical Trading",
-          "serviceType": "Industrial supply and trading",
-          "description": "Supply and commissioning of ProGauge ATG consoles, probes and metrology sensors; sourcing of petrochemicals, bitumen, EN590 and industrial commodities, with logistics and customs support.",
-          "url": "https://aldhaferinternational.com/advisory-trading"
-        }
-      }
-    ]
-  },
-  "subjectOf": [
-    { "@type": "WebPage", "name": "Contact / request a proposal", "url": "https://aldhaferinternational.com/contact" },
-    { "@type": "WebPage", "name": "Products", "url": "https://aldhaferinternational.com/products" },
-    { "@type": "WebPage", "name": "Digital tools", "url": "https://aldhaferinternational.com/digital-tools" },
-    { "@type": "DataFeed", "name": "Sitemap", "url": "https://aldhaferinternational.com/sitemap.xml" },
-    { "@type": "DigitalDocument", "name": "llms.txt", "url": "https://aldhaferinternational.com/llms.txt" }
-  ]
+  "iconUrl": "https://aldhaferinternational.com/assets/al-dhafer-logo.png",
+  "websiteUrl": "https://aldhaferinternational.com/",
+  "documentationUrl": "https://aldhaferinternational.com/llms.txt",
+  "contact": { "email": "info@aldhaferinternational.com", "url": "https://aldhaferinternational.com/contact" }
 }
