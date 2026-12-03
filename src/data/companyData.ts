@@ -1,13 +1,7 @@
 import { ServiceDivision } from '../utils/inquiryLogic';
+import type { SiteRoute } from './siteContent';
 
-export type PageRoute =
-  | 'home'
-  | 'about'
-  | 'products'
-  | 'digital-tools'
-  | 'tank-calibration'
-  | 'civil-water'
-  | 'advisory-trading';
+export type PageRoute = SiteRoute;
 
 export interface DivisionCardData {
   id: string;
