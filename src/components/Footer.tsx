@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { PageRoute } from '../data/companyData';
 import {
   CORPORATE_INQUIRY_EMAIL,
-  parseEmailApiResponse,
+  postEmailRequest,
   validateQuickEmail,
 } from '../utils/inquiryLogic';
 import { BrandLogo } from './BrandLogo';
@@ -28,23 +28,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenQuote }) => {
       return;
     }
 
-    const formData = new FormData(e.currentTarget);
-    formData.set('formType', 'callback');
-    formData.set('email', cleaned);
-
     setEmailError(null);
     setEmailSubmitted(null);
     setIsSending(true);
 
     try {
-      const response = await fetch('send-email.php', {
-        method: 'POST',
-        body: formData,
+      const { httpOk, result } = await postEmailRequest({
+        formType: 'callback',
+        email: cleaned,
       });
-      const rawText = await response.text();
-      const result = parseEmailApiResponse(rawText, response.ok);
 
-      if (!response.ok || result.status !== 'success') {
+      if (!httpOk || result.status !== 'success') {
         setEmailError(result.message);
         return;
       }
@@ -251,6 +245,33 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenQuote }) => {
             </form>
           </div>
         </div>
+
+        <nav
+          aria-label="Company and legal"
+          className="mt-12 pt-6 border-t border-slate-800 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-400"
+        >
+          {(
+            [
+              ['about', '/about', 'About Us'],
+              ['contact', '/contact', 'Contact'],
+              ['terms', '/terms', 'Terms of Use'],
+              ['privacy', '/privacy', 'Privacy Policy'],
+            ] as [PageRoute, string, string][]
+          ).map(([route, href, label]) => (
+            <a
+              key={route}
+              href={href}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate(route);
+              }}
+              className="hover:text-white transition-colors"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
       </div>
     </footer>
   );

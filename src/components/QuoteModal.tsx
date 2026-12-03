@@ -4,7 +4,7 @@ import {
   buildProposalPlainText,
   CORPORATE_INQUIRY_EMAIL,
   createProposalReference,
-  parseEmailApiResponse,
+  postEmailRequest,
   ProposalRequestInput,
   ServiceDivision,
   SubmittedProposal,
@@ -79,10 +79,17 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
     }
 
     const referenceId = createProposalReference(form.division);
-    const formElement = e.currentTarget;
-    const formData = new FormData(formElement);
-    formData.set('formType', 'proposal');
-    formData.set('referenceId', referenceId);
+    const payload: Record<string, string> = {
+      formType: 'proposal',
+      referenceId,
+      fullName: form.fullName,
+      organization: form.organization,
+      email: form.email,
+      phone: form.phone,
+      division: form.division,
+      location: form.location,
+      scopeSummary: form.scopeSummary,
+    };
 
     const submittedSnapshot: SubmittedProposal = {
       referenceId,
@@ -100,14 +107,9 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('send-email.php', {
-        method: 'POST',
-        body: formData,
-      });
-      const rawText = await response.text();
-      const result = parseEmailApiResponse(rawText, response.ok);
+      const { httpOk, result } = await postEmailRequest(payload);
 
-      if (!response.ok || result.status !== 'success') {
+      if (!httpOk || result.status !== 'success') {
         setSubmitError(result.message);
         return;
       }
