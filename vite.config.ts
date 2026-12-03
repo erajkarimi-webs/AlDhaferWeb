@@ -3,12 +3,22 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {PAGE_BY_ROUTE} from './src/data/siteContent';
+import {renderPageHtml} from './src/seo/renderPage';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      // Bakes the home page's title, meta, canonical, JSON-LD and static
+      // crawlable snapshot into index.html. server.ts re-renders per page.
+      {
+        name: 'agent-ready-html',
+        transformIndexHtml(html: string): string {
+          return renderPageHtml(html, PAGE_BY_ROUTE.home);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
