@@ -1,0 +1,50 @@
+# robots.txt for https://aldhaferinternational.com
+# Static copy for hosting without the Node server. Keep in step with
+# robotsTxt() in server/agentFiles.ts.
+#
+# Content signals (https://contentsignals.org):
+#   search   = building a search index and showing links/snippets: allowed
+#   ai-input = using content to answer a user's question in real time (RAG, agents): allowed
+#   ai-train = training or fine-tuning AI models: not allowed (see /terms, section 3)
+#
+# A crawler obeys only the most specific group that names it, so each named
+# group repeats the same rules as "User-agent: *".
+
+# Search engines
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: YandexBot
+# OpenAI
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+# Anthropic
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+# Perplexity
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+# Google / Apple AI controls
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+# Others
+User-agent: Amazonbot
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+User-agent: cohere-ai
+User-agent: MistralAI-User
+User-agent: DuckAssistBot
+User-agent: YouBot
+User-agent: CCBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+Sitemap: https://aldhaferinternational.com/sitemap.xml
