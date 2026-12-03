@@ -28,6 +28,8 @@ Al-Dhafer International is an engineering firm in Muscat, Sultanate of Oman, ser
 
 ## Agent access
 
+- [Company profile (Markdown)](https://aldhaferinternational.com/index.md): also served at https://aldhaferinternational.com/ for requests with `Accept: text/markdown`
+- [MCP server card](https://aldhaferinternational.com/.well-known/mcp/server-card.json): read-only MCP server (Streamable HTTP) at https://aldhaferinternational.com/mcp
 - [Company data (schema.org JSON)](https://aldhaferinternational.com/agent-card.json)
 - [Sitemap](https://aldhaferinternational.com/sitemap.xml)
 - [robots.txt](https://aldhaferinternational.com/robots.txt): search=yes, ai-input=yes, ai-train=no

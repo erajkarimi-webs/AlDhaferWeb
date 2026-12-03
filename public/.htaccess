@@ -1,0 +1,58 @@
+# aldhaferinternational.com (Hostinger: LiteSpeed/Apache + PHP)
+# Upload to public_html/ next to index.html. FTP/File Manager may hide dot-files:
+# make sure this file and the .well-known/ folder are uploaded.
+
+DirectoryIndex index.html
+
+AddType "text/markdown; charset=utf-8" .md
+AddCharset UTF-8 .txt .json .xml
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# www -> apex
+RewriteCond %{HTTP_HOST} ^www\.aldhaferinternational\.com$ [NC]
+RewriteRule ^(.*)$ https://aldhaferinternational.com/$1 [R=301,L]
+
+# MCP endpoint (Streamable HTTP, JSON responses) and discovery aliases
+RewriteRule ^mcp/?$ mcp.php [L]
+RewriteRule ^\.well-known/mcp\.json$ .well-known/mcp/server-card.json [L]
+RewriteRule ^\.well-known/llms\.txt$ llms.txt [L]
+
+# Agents that ask for Markdown (Accept: text/markdown) get it for the home page
+RewriteCond %{HTTP_ACCEPT} text/(x-)?markdown [NC]
+RewriteRule ^(index\.html)?$ index.md [L]
+
+# Single-page app: every other path that is not a real file opens the app,
+# so /about, /contact, /tank-calibration ... work when opened directly.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+
+  # RFC 8288 Link header on HTML pages: llms.txt, the Markdown version,
+  # the sitemap and the MCP server card.
+  <Files "index.html">
+    Header set Link "<https://aldhaferinternational.com/llms.txt>; rel=\"describedby\"; type=\"text/plain\", <https://aldhaferinternational.com/index.md>; rel=\"alternate\"; type=\"text/markdown\", <https://aldhaferinternational.com/sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\", <https://aldhaferinternational.com/.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/json\""
+    Header merge Vary "Accept"
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </Files>
+
+  # "/" serves HTML or Markdown depending on Accept, so caches must key on it.
+  # private: a shared cache (CDN) must never hand Markdown to a browser.
+  <Files "index.md">
+    Header set Link "<https://aldhaferinternational.com/>; rel=\"canonical\"; type=\"text/html\", <https://aldhaferinternational.com/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+    Header merge Vary "Accept"
+    Header set Cache-Control "private, max-age=300"
+    Header set Access-Control-Allow-Origin "*"
+  </Files>
+
+  <FilesMatch "^(llms\.txt|robots\.txt|sitemap\.xml|server-card\.json|agent-card\.json)$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+</IfModule>
