@@ -32,6 +32,62 @@
       rel="stylesheet"
     />
     <script type="application/ld+json" id="structured-data">{}</script>
+    <!--
+      WebMCP (navigator.modelContext.registerTool): registers basic tools as the
+      page loads, without waiting for the app bundle. src/webmcp.ts adds the
+      rest and skips the names listed in window.__webmcpInline.
+    -->
+    <script id="webmcp-inline">
+      (function () {
+        var NAMES = ['get_company_info', 'get_contact_details'];
+        window.__webmcpInline = NAMES;
+        var CONTACT =
+          'Company: Al-Dhafer International for Investment & Development LLC\n' +
+          'Address: Al Hail North St., Seeb, Muscat 121, Sultanate of Oman\n' +
+          'Email: info@aldhaferinternational.com\n' +
+          'Phone: +968-91175743\n' +
+          'Hours: Sunday–Thursday, 9:00 AM – 5:00 PM (Gulf Standard Time)';
+        function text(t) { return { content: [{ type: 'text', text: t }] }; }
+        var tools = [
+          {
+            name: 'get_company_info',
+            title: 'Company information',
+            description: 'Get an overview of Al-Dhafer International (Muscat, Oman): services, key facts, clients, FAQs and contact details, as Markdown.',
+            inputSchema: { type: 'object', properties: {} },
+            annotations: { readOnlyHint: true },
+            execute: function () {
+              return fetch('/index.md', { headers: { Accept: 'text/markdown' } })
+                .then(function (r) { return r.text(); })
+                .then(text, function () { return text(CONTACT); });
+            }
+          },
+          {
+            name: 'get_contact_details',
+            title: 'Contact details',
+            description: 'Get the address, email, phone number and office hours of Al-Dhafer International.',
+            inputSchema: { type: 'object', properties: {} },
+            annotations: { readOnlyHint: true },
+            execute: function () { return text(CONTACT); }
+          }
+        ];
+        var done = null;
+        function register() {
+          var mc = navigator.modelContext;
+          if (!mc || done === mc) return !!mc;
+          if (typeof mc.registerTool === 'function') {
+            tools.forEach(function (t) { try { mc.registerTool(t); } catch (e) { console.warn('WebMCP', t.name, e); } });
+          } else if (typeof mc.provideContext === 'function') {
+            try { mc.provideContext({ tools: tools }); } catch (e) { return false; }
+          } else { return false; }
+          done = mc;
+          return true;
+        }
+        if (register()) return;
+        document.addEventListener('DOMContentLoaded', register);
+        window.addEventListener('load', register);
+        var n = 0, timer = setInterval(function () { if (register() || ++n >= 20) clearInterval(timer); }, 250);
+      })();
+    </script>
   </head>
   <body class="bg-white text-[#0A192F] antialiased selection:bg-[#004A87] selection:text-white">
     <div id="root"></div>
