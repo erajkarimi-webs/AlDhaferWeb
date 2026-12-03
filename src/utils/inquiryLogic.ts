@@ -66,20 +66,79 @@ export function validateQuickEmail(email: string): string | null {
 
 export const CORPORATE_INQUIRY_EMAIL = 'info@aldhaferinternational.com';
 
-/** Express route (server/sendEmail.ts) that delivers quote and callback forms. */
-export const EMAIL_API_ENDPOINT = '/api/send-email';
+/**
+ * Web3Forms endpoint that delivers quote and callback forms straight from the
+ * browser, so the site works on static hosting (no Express server needed).
+ */
+export const EMAIL_API_ENDPOINT = 'https://api.web3forms.com/submit';
 
-/** POST a form submission as JSON to the email API and parse the reply. */
+export const EMAIL_SUBJECT = 'New Technical Proposal Request from Al-Dhafer Website';
+
+/**
+ * Web3Forms access key. Web3Forms keys are designed to be public (they only
+ * allow sending to the inbox registered with the key), so shipping it in the
+ * static bundle is expected. VITE_WEB3FORMS_ACCESS_KEY overrides it at build time.
+ */
+export const WEB3FORMS_ACCESS_KEY: string =
+  (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_WEB3FORMS_ACCESS_KEY ||
+  'e9d99580-a044-444b-873c-30bf0e1264c8';
+
+const FIELD_LABELS: Record<string, string> = {
+  formType: 'Form Type',
+  referenceId: 'Reference ID',
+  fullName: 'Name',
+  organization: 'Company',
+  email: 'Email',
+  phone: 'Phone',
+  division: 'Service Division',
+  location: 'Location',
+  scopeSummary: 'Details',
+};
+
+/** Turn the form payload into the JSON body Web3Forms expects. */
+export function buildWeb3FormsBody(
+  payload: Record<string, string>,
+  accessKey: string = WEB3FORMS_ACCESS_KEY,
+): Record<string, string> {
+  const body: Record<string, string> = {
+    access_key: accessKey,
+    subject: EMAIL_SUBJECT,
+    from_name: 'Al-Dhafer Website',
+  };
+
+  const visitorEmail = payload.email?.trim();
+  if (visitorEmail) {
+    body.replyto = visitorEmail;
+  }
+
+  // Every field the form sends is included; blank optional ones are marked so the
+  // email always shows the full set (Name, Company, Email, Phone, Division, Location, Details).
+  for (const [key, rawValue] of Object.entries(payload)) {
+    let value = (rawValue ?? '').trim() || 'Not provided';
+    if (key === 'division') {
+      value = DIVISION_LABELS[value as ServiceDivision] ?? value;
+    }
+    body[FIELD_LABELS[key] ?? key] = value;
+  }
+
+  return body;
+}
+
+/** POST a form submission as JSON to Web3Forms and parse the reply. */
 export async function postEmailRequest(
   payload: Record<string, string>,
 ): Promise<{ httpOk: boolean; result: EmailApiResponse }> {
   const response = await fetch(EMAIL_API_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(buildWeb3FormsBody(payload)),
   });
   const rawText = await response.text();
-  return { httpOk: response.ok, result: parseEmailApiResponse(rawText, response.ok) };
+  const result = parseEmailApiResponse(rawText, response.ok);
+  if (result.status === 'success' && !result.referenceId && payload.referenceId) {
+    result.referenceId = payload.referenceId;
+  }
+  return { httpOk: response.ok, result };
 }
 
 export const DIVISION_LABELS: Record<ServiceDivision, string> = {
@@ -130,7 +189,25 @@ export function buildProposalPlainText(submitted: SubmittedProposal): string {
 
 export function parseEmailApiResponse(rawText: string, httpOk: boolean): EmailApiResponse {
   try {
-    const parsed = JSON.parse(rawText) as Partial<EmailApiResponse>;
+    const parsed = JSON.parse(rawText) as Partial<EmailApiResponse> & { success?: unknown };
+
+    // Web3Forms replies with { success: boolean, message: string, ... }.
+    if (parsed && typeof parsed.success === 'boolean') {
+      if (parsed.success && httpOk) {
+        return {
+          status: 'success',
+          message: `Your request has been delivered to ${CORPORATE_INQUIRY_EMAIL}.`,
+        };
+      }
+      return {
+        status: 'error',
+        message:
+          typeof parsed.message === 'string' && parsed.message
+            ? parsed.message
+            : 'The email service could not deliver your inquiry. Please try again.',
+      };
+    }
+
     if (
       parsed &&
       (parsed.status === 'success' || parsed.status === 'error') &&
@@ -149,13 +226,13 @@ export function parseEmailApiResponse(rawText: string, httpOk: boolean): EmailAp
       };
     }
   } catch {
-    // Non-JSON response (e.g., plain Vite preview without the Express server)
+    // Non-JSON response (e.g., an HTML error page from a proxy)
   }
 
   return {
     status: 'error',
     message:
-      'Unable to reach the email server (/api/send-email). Please email info@aldhaferinternational.com directly or call +968-91175743.',
+      'Unable to reach the email service. Please email info@aldhaferinternational.com directly or call +968-91175743.',
   };
 }
 

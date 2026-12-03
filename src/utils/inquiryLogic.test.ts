@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildProposalPlainText,
+  buildWeb3FormsBody,
   calculateVolumetricAudit,
   createProposalReference,
   parseEmailApiResponse,
@@ -98,7 +99,47 @@ test('parseEmailApiResponse handles PHP JSON success, error, and non-PHP fallbac
 
   const nonJson = parseEmailApiResponse('<!doctype html><html></html>', true);
   assert.equal(nonJson.status, 'error');
-  assert.ok(nonJson.message.includes('/api/send-email'));
+  assert.ok(nonJson.message.includes('info@aldhaferinternational.com'));
+});
+
+test('parseEmailApiResponse maps Web3Forms success and failure replies', () => {
+  const ok = parseEmailApiResponse(JSON.stringify({ success: true, message: 'Email sent successfully!' }), true);
+  assert.equal(ok.status, 'success');
+
+  const fail = parseEmailApiResponse(JSON.stringify({ success: false, message: 'Invalid access key' }), false);
+  assert.equal(fail.status, 'error');
+  assert.equal(fail.message, 'Invalid access key');
+});
+
+test('buildWeb3FormsBody sets access key, subject, reply-to and every labelled field', () => {
+  const body = buildWeb3FormsBody(
+    {
+      formType: 'proposal',
+      fullName: 'Tariq Al-Balushi',
+      organization: 'Oman Oil Marketing',
+      email: ' tariq@oomco.om ',
+      phone: '',
+      division: 'tank-calibration',
+      location: 'Muscat',
+      scopeSummary: '3D laser scan for 4 underground fuel tanks.',
+    },
+    'test-key',
+  );
+  assert.equal(body.access_key, 'test-key');
+  assert.equal(body.subject, 'New Technical Proposal Request from Al-Dhafer Website');
+  assert.equal(body.replyto, 'tariq@oomco.om');
+  assert.equal(body.Name, 'Tariq Al-Balushi');
+  assert.equal(body.Company, 'Oman Oil Marketing');
+  assert.equal(body.Email, 'tariq@oomco.om');
+  assert.equal(body.Phone, 'Not provided');
+  assert.equal(body['Service Division'], 'Tank Calibration & ATG');
+  assert.equal(body.Location, 'Muscat');
+  assert.equal(body.Details, '3D laser scan for 4 underground fuel tanks.');
+});
+
+test('buildWeb3FormsBody uses the embedded access key by default', () => {
+  const body = buildWeb3FormsBody({ email: 'a@b.com' });
+  assert.equal(body.access_key, 'e9d99580-a044-444b-873c-30bf0e1264c8');
 });
 
 test('calculateVolumetricAudit accurately quantifies 99.95% calibration improvement and 1.5h/tank schedule', () => {
