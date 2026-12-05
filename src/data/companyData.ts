@@ -666,7 +666,7 @@ export const CIVIL_WATER_PRACTICES = [
   {
     code: '02',
     title: 'Dam Safety & Multi-Reservoir Optimization',
-    tools: 'WEAP · MODSIM · Aqua-AI',
+    tools: 'WEAP · MODSIM · GAMS . Aqua-AI',
     description:
       'Reservoir operating rule curves under inflow uncertainty, spillway hydraulics, and pumped-storage hydro siting.',
   },
@@ -755,6 +755,18 @@ export const TEAM_LEADERSHIP: TeamMemberProfile[] = [
     ],
     safetyPassports: 'Shell-CBRE HSE · SCABA · Chartered PEng',
   },
+  {
+  name: "Mohammad Pakseresht",
+  role: "Project Manager",
+  photo: "/images/leadership/mohammad-pakseresht.jpg",
+  credentials: "Field Operations & Engineering Execution Lead",
+  summary: "Managing field execution, site calibration logistics, and operational coordination for Al-Dhafer International's petroleum and metrology projects.",
+  highlights: [
+    "Forecourt & Tank Calibration Project Management",
+    "Client Liaison & On-Site Safety Oversight"
+  ],
+  safetyPassports: "HSSE Compliance Specialist"
+},
   {
     name: 'Arshad Ali',
     role: 'Technical Supervisor',
