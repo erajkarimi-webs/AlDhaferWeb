@@ -757,12 +757,12 @@ export const TEAM_LEADERSHIP: TeamMemberProfile[] = [
   },
   {
   name: "Mohammad Pakseresht",
-  role: "Project Manager",
+  role: "Project Manager and Deputy CEO for Pakistan Projects",
   photo: "/assets/Pakseresht.jpeg",
   credentials: "Field Operations & Engineering Execution Lead",
-  summary: "Managing field execution, site calibration logistics, and operational coordination for Al-Dhafer International's petroleum and metrology projects.",
+  summary: "Managing field execution, site logistics, and operational coordination for Al-Dhafer International's petroleum and metrology projects.",
   highlights: [
-    "Forecourt & Tank Calibration Project Management",
+    "Pakistan Projects' Management",
     "Client Liaison & On-Site Safety Oversight"
   ],
   safetyPassports: "HSSE Compliance Specialist"
