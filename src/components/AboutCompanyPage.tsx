@@ -341,7 +341,7 @@ export const AboutCompanyPage: React.FC<AboutCompanyPageProps> = ({
               </div>
             </div>
 
-            <div className="bg-[#0A192F] text-white rounded-lg p-6 sm:p-7">
+        <div className="bg-[#0A192F] text-white rounded-lg p-6 sm:p-7">
               <div className="flex items-center gap-2 text-xs font-[family-name:var(--font-mono)] uppercase tracking-wider text-slate-300">
                 <Layers className="w-4 h-4 text-[#38BDF8]" aria-hidden="true" />
                 Headquarters · Muscat, Oman
@@ -356,6 +356,22 @@ export const AboutCompanyPage: React.FC<AboutCompanyPageProps> = ({
                 </a>{' '}
                 · Tel: +968-91175743
               </p>
+
+              {/* LinkedIn Button Integration */}
+              <div className="mt-4 pt-4 border-t border-slate-700/80 flex items-center justify-between flex-wrap gap-3">
+                <a
+                  href="https://www.linkedin.com/company/aldhafer-international-for-investment-and-development-llc"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-xs font-medium text-slate-200 hover:text-white transition-colors bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-md"
+                >
+                  <svg className="w-4 h-4 fill-current text-[#38BDF8]" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                  </svg>
+                  <span>Official LinkedIn Profile</span>
+                </a>
+              </div>
+
               <button
                 type="button"
                 onClick={() => onOpenQuote('civil-water')}
