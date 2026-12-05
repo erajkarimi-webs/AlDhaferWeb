@@ -758,7 +758,7 @@ export const TEAM_LEADERSHIP: TeamMemberProfile[] = [
   {
   name: "Mohammad Pakseresht",
   role: "Project Manager",
-  photo: "/images/leadership/mohammad-pakseresht.jpg",
+  photo: "/assets/Pakseresht.jpeg",
   credentials: "Field Operations & Engineering Execution Lead",
   summary: "Managing field execution, site calibration logistics, and operational coordination for Al-Dhafer International's petroleum and metrology projects.",
   highlights: [
